@@ -1,8 +1,13 @@
-import DailyEvaluation from "./src/components/Tugas";
+import { SafeAreaView } from "react-native-safe-area-context";
+import Evaluasi from "./src/components/evaluasi";
 
 export default function App() {
 
   return(
-    <DailyEvaluation/>
+    
+    <SafeAreaView style={{flex: 1}} >
+      <Evaluasi/>
+    </SafeAreaView>
+
   )
 }
