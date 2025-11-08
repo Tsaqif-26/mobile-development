@@ -1,13 +1,13 @@
-import { SafeAreaView } from "react-native-safe-area-context";
-import Evaluasi from "./src/components/evaluasi";
+import { NavigationContainer } from "@react-navigation/native";
+import RootStack from "./src/navigation/RootStack";
+import { enableScreens } from 'react-native-screens';
+enableScreens();
 
 export default function App() {
 
   return(
-    
-    <SafeAreaView style={{flex: 1}} >
-      <Evaluasi/>
-    </SafeAreaView>
-
+      <NavigationContainer>
+          <RootStack/>
+      </NavigationContainer>
   )
 }
