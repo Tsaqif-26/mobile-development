@@ -10,10 +10,16 @@ const currency = (n:number) => `Rp ${n.toString().replace(/\B(?=(\d{3})+(?!\d))/
 
 type Props = {
     isLandscape?: boolean
+    category?: string
 }
 
-export default function ProductList({isLandscape = false}: Props) {
-  const [products, setProducts] = useState<Product[]>(initialProducts);
+export default function ProductList({isLandscape = false, category}: Props) {
+
+ const filtered = category
+  ? initialProducts.filter(p => p.category === category)
+  : initialProducts;
+
+  const [products, setProducts] = useState<Product[]>(filtered);
   const [modalVisible, setModalVisible] = useState(false);
   const [name, setName] = useState('');
   const [priceText, setPriceText] = useState('');

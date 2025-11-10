@@ -1,10 +1,12 @@
 import { NavigationContainer } from "@react-navigation/native";
-import RootStack from "./src/navigation/RootStack";
 import { enableScreens } from 'react-native-screens';
-enableScreens();
+import RootStack from "./src/navigation/RootStack";
+import 'react-native-gesture-handler';
 
 export default function App() {
-
+  
+  enableScreens();
+  
   return(
       <NavigationContainer>
           <RootStack/>
