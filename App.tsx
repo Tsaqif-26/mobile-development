@@ -1,7 +1,7 @@
 import { NavigationContainer } from "@react-navigation/native";
 import { enableScreens } from 'react-native-screens';
-import RootStack from "./src/navigation/RootStack";
 import 'react-native-gesture-handler';
+import DrawerNavigator from "./src/navigation/DrawerNavigator";
 
 export default function App() {
   
@@ -9,7 +9,7 @@ export default function App() {
   
   return(
       <NavigationContainer>
-          <RootStack/>
+          <DrawerNavigator/>
       </NavigationContainer>
   )
 }

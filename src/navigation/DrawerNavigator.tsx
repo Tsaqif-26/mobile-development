@@ -5,6 +5,7 @@ import CustomDrawer from "../components/CustomDrawer";
 import SettingsScreen from "../screen/SettingsScreen";
 import HomeTabs from "../screen/HomeTabs";
 import ProfileScreen from "../screen/ProfileScreen";
+import RootTabs from "./RootTabs";
 
 const Drawer = createDrawerNavigator();
 
@@ -19,13 +20,11 @@ export default function DrawerNavigator() {
                 drawerType: 'front',
                 gestureEnabled: route.name !== 'Settings' || !drawerLocked,})}>
 
-        <Drawer.Screen name="Home" component={HomeTabs} />
+        <Drawer.Screen name="MainTabs" component={RootTabs} />
 
         <Drawer.Screen name="Settings">
           {() => <SettingsScreen setDrawerLocked={setDrawerLocked} />}
         </Drawer.Screen>
-
-        <Drawer.Screen name="Profile" component={ProfileScreen} />
 
 
 </Drawer.Navigator>

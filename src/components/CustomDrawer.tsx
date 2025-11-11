@@ -13,15 +13,21 @@ export default function CustomDrawer(props) {
                 <Text style={styles.name}>{user.name}</Text>
             </View>
 
-            <TouchableOpacity style={styles.item} onPress={() => props.navigation.navigate("Home")}>
+            <TouchableOpacity style={styles.item} onPress={() => props.navigation.navigate("MainTabs")}>
                 <Ionicons name='home-outline' size={20}/>
                 <Text style={styles.label}>Home</Text>
             </TouchableOpacity>
 
             <View style={styles.divider}/>
-            <TouchableOpacity style={styles.item} onPress={() => {props.navigation.closeDrawer(); props.navigation.navigate('Home')}}>
-                <Ionicons name='log-out-outline' size={20} color={'red'}/>
-                <Text style={[styles.label, {color: 'red'}]}>Logout</Text>
+            <TouchableOpacity
+                style={styles.item}
+                onPress={() => {
+                props.navigation.reset({
+                index: 0,
+                routes: [{ name: 'MainTabs' }],});}}>
+
+            <Ionicons name='log-out-outline' size={20} color={'red'} />
+            <Text style={[styles.label, { color: 'red' }]}>Logout</Text>
             </TouchableOpacity>
         </DrawerContentScrollView>
     )
