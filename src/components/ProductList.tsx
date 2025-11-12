@@ -1,20 +1,22 @@
 import React, { useState } from "react";
 import { initialProducts, Product } from "./Product";
-import {View, Text, FlatList, Image, TouchableOpacity, StyleSheet} from 'react-native';
+import {View, Text, FlatList, Image, TouchableOpacity, StyleSheet, useWindowDimensions} from 'react-native';
 import { useNavigation } from "@react-navigation/native";
 
 const currency = (n:number) => `Rp ${n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`;
 
 type Props = {
-    isLandscape?: boolean
     category?: string
 }
 
-export default function ProductList({isLandscape = false, category}: Props) {
+export default function ProductList({category}: Props) {
 
     const navigation = useNavigation()
+    const {width, height} = useWindowDimensions()
+    const isLandscape = width > height
+
     const filtered = category ? initialProducts.filter(p => p.category.includes(category)) : initialProducts
-    const [product, setProduct] = useState<Product[]>(filtered)
+    const [product] = useState<Product[]>(filtered)
 
   return (
     <View style={{ flex: 1 }}>

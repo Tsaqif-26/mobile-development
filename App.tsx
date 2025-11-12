@@ -8,7 +8,12 @@ export default function App() {
   enableScreens();
   
   return(
-      <NavigationContainer>
+      <NavigationContainer onStateChange={(state) => {
+        const currentRoute = state?.routes?.[state.index]
+        if(currentRoute) {
+          console.log(`[ANALYTICS], Rute Dikunjungi: ${currentRoute.name}`)
+        }
+      }}>
           <DrawerNavigator/>
       </NavigationContainer>
   )

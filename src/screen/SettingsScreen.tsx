@@ -7,7 +7,7 @@ type Props = {
 };
 
 type DrawerParamList = {
-  Home: undefined;
+  MainTabs: undefined;
   Settings: undefined;
 };
 
@@ -20,7 +20,7 @@ export default function SettingsScreen({ setDrawerLocked }: Props) {
       <Button
         title="Kembali ke Home"
         onPress={() => {
-          navigation.navigate("Home");
+          navigation.navigate("MainTabs");
           navigation.dispatch(DrawerActions.closeDrawer());
         }}
       />
