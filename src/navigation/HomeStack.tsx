@@ -6,6 +6,7 @@ import LoginScreen from "../screen/LoginScreen";
 import CartScreen from "../screen/CartScreen";
 import { Button, TouchableOpacity } from "react-native";
 import { DrawerActions } from "@react-navigation/native";
+import ProductDetailScreen from "../screen/ProductDetailScreen";
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
 const Stack = createNativeStackNavigator();
@@ -33,6 +34,7 @@ export default function HomeStack() {
       <Stack.Screen name="Checkout" component={CheckoutScreen} options={{ presentation: 'modal', headerShown: false }} />
       <Stack.Screen name="Login" component={LoginScreen} />
       <Stack.Screen name="Cart" component={CartScreen} />
+      <Stack.Screen name="ProductDetail" component={ProductDetailScreen} />
     </Stack.Navigator>
   );
 }
