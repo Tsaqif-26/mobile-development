@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, FlatList, Image, TouchableOpacity, StyleSheet, useWindowDimensions, ActivityIndicator, Button } from 'react-native';
 import { useNavigation } from "@react-navigation/native";
@@ -5,9 +6,32 @@ import NetInfo, { NetInfoState } from "@react-native-community/netinfo";
 
 type Props = { category?: string };
 type Product = { id: number; title: string; price: number; description: string; thumbnail: string; category: string };
+=======
+import React, { useEffect, useState } from "react";
+import { View, Text, FlatList, Button, Alert } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
-const currency = (n: number) => `Rp ${n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`;
+const TTL = 30 * 60 * 1000; // 30 menit
 
+export default function ProductList() {
+  const [products, setProducts] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+>>>>>>> day15
+
+  const loadCache = async () => {
+    const cached = await AsyncStorage.getItem("@app:category");
+    if (cached) {
+      const { value, timestamp } = JSON.parse(cached);
+      if (Date.now() - timestamp < TTL) {
+        setProducts(value);
+        setLoading(false);
+        return true;
+      }
+    }
+    return false;
+  };
+
+<<<<<<< HEAD
 export default function ProductList({ category }: Props) {
   const navigation = useNavigation();
   const { width, height } = useWindowDimensions();
@@ -101,16 +125,52 @@ export default function ProductList({ category }: Props) {
       </View>
     );
   }
+=======
+  const fetchProducts = async () => {
+    try {
+      const res = await fetch("https://dummyjson.com/products?limit=5");
+      const json = await res.json();
+      await AsyncStorage.setItem(
+        "@app:category",
+        JSON.stringify({ value: json.products, timestamp: Date.now() })
+      );
+      setProducts(json.products);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const run = async () => {
+      const ok = await loadCache();
+      if (!ok) await fetchProducts();
+    };
+    run();
+  }, []);
+
+  const addToCart = async (item: any) => {
+    try {
+      await AsyncStorage.mergeItem("@app:cart", JSON.stringify({ [item.id]: item }));
+      Alert.alert("Ditambahkan ke keranjang");
+    } catch (err: any) {
+      if (err.message.includes("QuotaExceeded")) {
+        Alert.alert("Error", "Penyimpanan penuh!");
+      }
+    }
+  };
+
+  if (loading) return <Text>Loading...</Text>;
+>>>>>>> day15
 
   return (
-    <View style={{ flex: 1 }}>
+    <View>
       <FlatList
         data={products}
-        key={isLandscape ? 'h' : 'v'}
-        numColumns={isLandscape ? 2 : 1}
-        columnWrapperStyle={columnWrapperStyle}
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) => (
+<<<<<<< HEAD
           <TouchableOpacity onPress={() => navigation.navigate('ProductDetail', { id: item.id })}>
             <View style={styles.card}>
               <Image source={{ uri: item.thumbnail }} style={styles.image} />
@@ -119,17 +179,14 @@ export default function ProductList({ category }: Props) {
               {item.description ? <Text numberOfLines={2}>{item.description}</Text> : null}
             </View>
           </TouchableOpacity>
+=======
+          <View style={{ margin: 8 }}>
+            <Text>{item.title}</Text>
+            <Button title="Tambah ke Cart" onPress={() => addToCart(item)} />
+          </View>
+>>>>>>> day15
         )}
       />
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  card: { borderWidth: 1, borderColor: '#ddd', borderRadius: 8, padding: 12, marginBottom: 12, backgroundColor: 'white' },
-  image: { width: '100%', height: 150, borderRadius: 8, marginBottom: 8, backgroundColor: '#eee' },
-  title: { fontWeight: 'bold', fontSize: 16, marginBottom: 4 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
-  offline: { fontSize: 16, marginBottom: 8, color: 'tomato' },
-  connection: { marginTop: 8, color: '#666' },
-});
