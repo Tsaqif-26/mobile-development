@@ -1,39 +1,21 @@
-<<<<<<< HEAD
 import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, FlatList, Image, TouchableOpacity, StyleSheet, useWindowDimensions, ActivityIndicator, Button } from 'react-native';
 import { useNavigation } from "@react-navigation/native";
 import NetInfo, { NetInfoState } from "@react-native-community/netinfo";
 
 type Props = { category?: string };
-type Product = { id: number; title: string; price: number; description: string; thumbnail: string; category: string };
-=======
-import React, { useEffect, useState } from "react";
-import { View, Text, FlatList, Button, Alert } from "react-native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+type Product = { id: number; title: string; price: number; description: string; thumbnail: string; category: string; rating: number };
 
-const TTL = 30 * 60 * 1000; // 30 menit
+const currency = (value: number) => {
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    minimumFractionDigits: 0,
+  }).format(value);
+};
 
-export default function ProductList() {
-  const [products, setProducts] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
->>>>>>> day15
-
-  const loadCache = async () => {
-    const cached = await AsyncStorage.getItem("@app:category");
-    if (cached) {
-      const { value, timestamp } = JSON.parse(cached);
-      if (Date.now() - timestamp < TTL) {
-        setProducts(value);
-        setLoading(false);
-        return true;
-      }
-    }
-    return false;
-  };
-
-<<<<<<< HEAD
 export default function ProductList({ category }: Props) {
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
   const { width, height } = useWindowDimensions();
   const isLandscape = width > height;
 
@@ -43,7 +25,7 @@ export default function ProductList({ category }: Props) {
   const [netState, setNetState] = useState<NetInfoState | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchWithRetry = async (url: string, retries = 3, delay = 1000) => {
+  const fetchWithRetry = async (url: string, retries = 3, delay = 1000): Promise<any> => {
     for (let i = 0; i < retries; i++) {
       try {
         const res = await fetch(url);
@@ -77,7 +59,7 @@ export default function ProductList({ category }: Props) {
       const filtered = category
         ? items.filter(p => {
             if (category === 'Populer') {
-              return (p as any)?.rating >= 4.5;
+              return p.rating >= 4.5;
             }
             return p.category?.toLowerCase().includes(category.toLowerCase());
           })
@@ -121,48 +103,10 @@ export default function ProductList({ category }: Props) {
     return (
       <View style={styles.center}>
         <Text>{error}</Text>
-        <Button title="Coba Lagi Manual" onPress={loadProducts} />
+        <Button title="Coba Lagi" onPress={loadProducts} />
       </View>
     );
   }
-=======
-  const fetchProducts = async () => {
-    try {
-      const res = await fetch("https://dummyjson.com/products?limit=5");
-      const json = await res.json();
-      await AsyncStorage.setItem(
-        "@app:category",
-        JSON.stringify({ value: json.products, timestamp: Date.now() })
-      );
-      setProducts(json.products);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    const run = async () => {
-      const ok = await loadCache();
-      if (!ok) await fetchProducts();
-    };
-    run();
-  }, []);
-
-  const addToCart = async (item: any) => {
-    try {
-      await AsyncStorage.mergeItem("@app:cart", JSON.stringify({ [item.id]: item }));
-      Alert.alert("Ditambahkan ke keranjang");
-    } catch (err: any) {
-      if (err.message.includes("QuotaExceeded")) {
-        Alert.alert("Error", "Penyimpanan penuh!");
-      }
-    }
-  };
-
-  if (loading) return <Text>Loading...</Text>;
->>>>>>> day15
 
   return (
     <View>
@@ -170,23 +114,53 @@ export default function ProductList({ category }: Props) {
         data={products}
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) => (
-<<<<<<< HEAD
           <TouchableOpacity onPress={() => navigation.navigate('ProductDetail', { id: item.id })}>
             <View style={styles.card}>
               <Image source={{ uri: item.thumbnail }} style={styles.image} />
               <Text style={styles.title}>{item.title}</Text>
-              <Text>{currency(item.price * 1000)}</Text>
+              <Text>{currency(item.price * 15000)}</Text> 
               {item.description ? <Text numberOfLines={2}>{item.description}</Text> : null}
             </View>
           </TouchableOpacity>
-=======
-          <View style={{ margin: 8 }}>
-            <Text>{item.title}</Text>
-            <Button title="Tambah ke Cart" onPress={() => addToCart(item)} />
-          </View>
->>>>>>> day15
         )}
       />
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  center: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 16,
+  },
+  offline: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 8,
+  },
+  connection: {
+    fontSize: 14,
+    color: 'grey',
+  },
+  card: {
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 8,
+    padding: 12,
+    marginVertical: 8,
+    marginHorizontal: 16,
+    backgroundColor: 'white',
+  },
+  image: {
+    width: '100%',
+    height: 150,
+    borderRadius: 4,
+    marginBottom: 8,
+  },
+  title: {
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+});

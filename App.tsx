@@ -1,62 +1,50 @@
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, Alert } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
-<<<<<<< HEAD
-import { enableScreens } from 'react-native-screens';
-import DrawerNavigator from "./src/navigation/DrawerNavigator";
-import ErrorBoundary from "./src/components/ErrorBoundary";
-import GlobalProvider from "./src/components/GlobalContext";
-
-export default function App() {
-  enableScreens();
-  return (
-    <ErrorBoundary>
-      <GlobalProvider>
-        <NavigationContainer>
-          <DrawerNavigator />
-        </NavigationContainer>
-      </GlobalProvider>
-    </ErrorBoundary>
-=======
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import LoginScreen from "./src/screen/LoginScreen"
-import HomeScreen from "./src/screen/HomeScreen";
+import DrawerNavigator from "./src/navigation/DrawerNavigator";
+import LoginScreen from "./src/screen/LoginScreen";
+import { checkTokenExpiry } from "./src/service/authService";
+import LinkingConfig from "./src/navigation/LinkingConfig";
 
 const Stack = createNativeStackNavigator();
 
 export default function App() {
-  const [initialRoute, setInitialRoute] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [tokenValid, setTokenValid] = useState(false);
+
+  const checkToken = async () => {
+    setLoading(true);
+    try {
+      const valid = await checkTokenExpiry();
+      console.log("Token valid?", valid);
+      setTokenValid(valid);
+    } catch (e) {
+      Alert.alert("Startup error", String(e));
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const loadStartup = async () => {
-      const values = await AsyncStorage.multiGet([
-        "@app:token",
-        "@app:theme",
-        "@app:notif",
-      ]);
-      const map = Object.fromEntries(values);
-      setInitialRoute(map["@app:token"] ? "Home" : "Login");
-      console.log("Startup multiGet:", map);
-    };
-    loadStartup();
+    checkToken();
   }, []);
 
-  if (!initialRoute) {
-    return (
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-        <ActivityIndicator size="large" />
-      </View>
-    );
-  }
+  if (loading) return <ActivityIndicator size="large" style={{ flex: 1 }} />;
 
   return (
-    <NavigationContainer>
-      <Stack.Navigator initialRouteName={initialRoute}>
-        <Stack.Screen name="Login" component={LoginScreen} />
-        <Stack.Screen name="Home" component={HomeScreen} />
+    <NavigationContainer linking={LinkingConfig}>
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        {tokenValid ? (
+          <Stack.Screen name="MainApp" component={DrawerNavigator} />
+        ) : (
+          <Stack.Screen name="Login">
+            {props => (
+              <LoginScreen {...props} onLoginSuccess={() => checkToken()} />
+            )}
+          </Stack.Screen>
+        )}
       </Stack.Navigator>
     </NavigationContainer>
->>>>>>> day15
   );
 }

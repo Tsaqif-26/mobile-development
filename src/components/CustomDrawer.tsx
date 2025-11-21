@@ -1,36 +1,37 @@
-import { DrawerContentScrollView } from "@react-navigation/drawer"
-import { View, Image, Text, TouchableOpacity, StyleSheet } from "react-native"
+import { DrawerContentScrollView } from "@react-navigation/drawer";
+import { View, Image, Text, TouchableOpacity, StyleSheet } from "react-native";
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import { logout } from "../service/authService";
 
 export default function CustomDrawer(props) {
+  const user = { name: 'kyo', avatar: 'https://avatar.iran.liara.run/public/2' };
 
-    const user = {name: 'kyo', avatar: 'https://avatar.iran.liara.run/public/2' }
+  return (
+    <DrawerContentScrollView {...props}>
+      <View style={styles.header}>
+        <Image source={{ uri: user.avatar }} style={styles.avatar} />
+        <Text style={styles.name}>{user.name}</Text>
+      </View>
 
-    return (
-        <DrawerContentScrollView {...props}>
-            <View style={styles.header}>
-                <Image source={{uri: user.avatar}} style={styles.avatar}/>
-                <Text style={styles.name}>{user.name}</Text>
-            </View>
+      <TouchableOpacity style={styles.item} onPress={() => props.navigation.navigate("MainTabs")}>
+        <Ionicons name='home-outline' size={20} />
+        <Text style={styles.label}>Home</Text>
+      </TouchableOpacity>
 
-            <TouchableOpacity style={styles.item} onPress={() => props.navigation.navigate("MainTabs")}>
-                <Ionicons name='home-outline' size={20}/>
-                <Text style={styles.label}>Home</Text>
-            </TouchableOpacity>
+      <View style={styles.divider} />
 
-            <View style={styles.divider}/>
-            <TouchableOpacity
-                style={styles.item}
-                onPress={() => {
-                props.navigation.reset({
-                index: 0,
-                routes: [{ name: 'MainTabs' }],});}}>
-
-            <Ionicons name='log-out-outline' size={20} color={'red'} />
-            <Text style={[styles.label, { color: 'red' }]}>Logout</Text>
-            </TouchableOpacity>
-        </DrawerContentScrollView>
-    )
+      <TouchableOpacity
+        style={styles.item}
+        onPress={async () => {
+          await logout();
+          props.navigation.reset({ index: 0, routes: [{ name: 'Login' }] });
+        }}
+      >
+        <Ionicons name='log-out-outline' size={20} color={'red'} />
+        <Text style={[styles.label, { color: 'red' }]}>Logout</Text>
+      </TouchableOpacity>
+    </DrawerContentScrollView>
+  );
 }
 
 const styles = StyleSheet.create({
